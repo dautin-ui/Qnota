@@ -1,0 +1,1132 @@
+:root {
+  --font-tahoma: 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-tahoma);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: #008080; /* Teal Clássico do Windows 2000 */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 16px 12px;
+}
+
+/* Ícones Pixel Art 2000's */
+.pixel-icon {
+  display: inline-block;
+  vertical-align: middle;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  flex-shrink: 0;
+}
+
+.pixel-icon-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+/* Borda 3D Chanfrada Clássica */
+.bevel-raised {
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  box-shadow: inset 1px 1px 0px #dfdfdf, inset -1px -1px 0px #808080;
+}
+
+.bevel-sunken {
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  box-shadow: inset 1px 1px 0px #404040, inset -1px -1px 0px #dfdfdf;
+  background-color: #ffffff;
+}
+
+/* Janela Windows 2000 */
+.win2000-window {
+  width: 100%;
+  max-width: 620px;
+  background-color: #ece9d8;
+  box-shadow: 4px 4px 14px rgba(0, 0, 0, 0.5);
+  border-radius: 0px;
+}
+
+/* Barra de Título */
+.win2000-titlebar {
+  background: linear-gradient(90deg, #0a246a 0%, #a6caf0 100%);
+  color: #ffffff;
+  padding: 3px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 26px;
+  font-weight: bold;
+  letter-spacing: 0.3px;
+  user-select: none;
+}
+
+.win2000-titlebar-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.win2000-titlebar-buttons {
+  display: flex;
+  gap: 2px;
+}
+
+.win2000-btn-title {
+  width: 16px;
+  height: 15px;
+  background-color: #ece9d8;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #404040;
+  border-bottom: 1px solid #404040;
+  color: #000000;
+  font-size: 9px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  line-height: 1;
+  user-select: none;
+}
+
+.win2000-btn-title.win2000-btn-help {
+  width: 19px;
+  height: 17px;
+  font-size: 11px;
+}
+
+.win2000-btn-title:active {
+  border-top: 1px solid #404040;
+  border-left: 1px solid #404040;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+}
+
+/* Barra de Menus */
+.win2000-menubar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 4px 8px;
+  border-bottom: 1px solid #999999;
+  background-color: #ece9d8;
+  user-select: none;
+  flex-wrap: nowrap;
+}
+
+button.win2000-btn.menubar-btn {
+  font-weight: bold;
+  padding: 2px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.win2000-menuitem {
+  cursor: pointer;
+  padding: 4px 8px;
+  font-size: 11px;
+  background: transparent;
+  border: none;
+  color: #000000;
+  display: inline-flex;
+  align-items: center;
+}
+
+.win2000-menuitem:hover, .win2000-menuitem:active {
+  background-color: #0a246a;
+  color: #ffffff;
+}
+
+/* Conteúdo Principal */
+.win2000-body {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Barra Compacta Desfazer / Refazer */
+.undo-redo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+button.win2000-btn.undo-redo-btn {
+  padding: 2px 10px;
+  font-size: 10.5px;
+  font-weight: bold;
+  min-height: 24px;
+  gap: 4px;
+}
+
+button.win2000-btn.undo-redo-btn:disabled {
+  opacity: 0.48;
+  cursor: default;
+  color: #555555;
+}
+
+/* Banner da Instituição com Imagens Oficiais */
+.inst-banner {
+  background-color: #ffffff;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.inst-banner:hover {
+  background-color: #f7f9ff;
+}
+
+.inst-banner img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.inst-banner-title {
+  font-size: 11px;
+  font-weight: bold;
+  color: #0a246a;
+  display: block;
+}
+
+.inst-banner-formula {
+  font-size: 12px;
+  font-weight: bold;
+  color: #111111;
+  display: block;
+  margin-top: 2px;
+}
+
+.inst-banner-hint {
+  font-size: 10px;
+  color: #666666;
+  margin-top: 3px;
+  display: block;
+}
+
+/* Murais e Fieldsets 2000's */
+fieldset.win2000-group {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid #d4d0c8;
+  box-shadow: inset 1px 1px 0px #ffffff, 1px 1px 0px #808080;
+  padding: 8px 10px 10px 10px;
+  border-radius: 0;
+}
+
+legend.win2000-legend {
+  font-weight: bold;
+  font-size: 11px;
+  color: #0a246a;
+  padding: 0 4px;
+  user-select: none;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.mural-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.badge-media {
+  font-weight: bold;
+  color: #0a246a;
+  font-size: 11px;
+  background: #ece9d8;
+  padding: 2px 6px;
+  border: 1px solid #808080;
+  max-width: 100%;
+  box-sizing: border-box;
+  word-break: break-word;
+}
+
+/* Botão Clássico 3D */
+button.win2000-btn {
+  background-color: #ece9d8;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  padding: 4px 12px;
+  cursor: pointer;
+  font-size: 11px;
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  user-select: none;
+  color: #000000;
+}
+
+button.win2000-btn:active {
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  padding: 5px 11px 3px 13px;
+}
+
+/* Lista Sunken de Chips das Avaliações */
+.chips-container {
+  min-height: 48px;
+  background-color: #ffffff;
+  padding: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.chip-item {
+  background-color: #ece9d8;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: bold;
+  font-size: 10.5px;
+  color: #0a246a;
+}
+
+.chip-item.chip-somente-bonus {
+  background-color: #fff8e1;
+  border-top-color: #ffffff;
+  border-left-color: #ffffff;
+  border-right-color: #b48a00;
+  border-bottom-color: #b48a00;
+  color: #8a4f00;
+}
+
+.chip-nota-edit {
+  cursor: pointer;
+  border-bottom: 1px dotted currentColor;
+  padding-bottom: 1px;
+  transition: opacity 0.15s;
+}
+
+.chip-nota-edit:hover {
+  opacity: 0.78;
+}
+
+.chip-bonus-tag {
+  font-size: 9px;
+  padding: 1px 4px;
+  background: #fff0b3;
+  border: 1px solid #d4a017;
+  color: #8a4f00;
+  border-radius: 2px;
+  line-height: 1.2;
+}
+
+.chip-item button {
+  background: none;
+  border: none;
+  color: #b00000;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+/* Badge Interativo de Peso Individual */
+.chip-peso {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  font-weight: bold;
+  padding: 1px 4px;
+  border-radius: 2px;
+  cursor: pointer;
+  user-select: none;
+  background: #dfdfdf;
+  color: #333333;
+  border: 1px solid #808080;
+  line-height: 1.2;
+  transition: all 0.15s;
+}
+
+.chip-peso:hover {
+  background: #ffffff;
+  border-color: #0a246a;
+  color: #0a246a;
+}
+
+.chip-peso.peso-destaque {
+  background: #0a246a;
+  color: #ffffff;
+  border-color: #000000;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+/* Caixa Stepper de Provas Planejadas */
+.stepper-box {
+  background-color: #f7f6f0;
+  padding: 6px 10px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  max-width: 100%;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stepper-label {
+  font-weight: bold;
+  color: #333333;
+  font-size: 11px;
+}
+
+.stepper-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stepper-val {
+  width: 34px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 13px;
+  color: #0a246a;
+}
+
+/* Painel de Resultado / Situação */
+.result-panel {
+  background-color: #ffffff;
+  padding: 12px 14px;
+  min-height: 80px;
+}
+
+.result-status {
+  font-weight: bold;
+  font-size: 10px;
+  color: #000000;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  line-height: 1.4;
+}
+
+.result-destaque {
+  font-size: 15px;
+  font-weight: bold;
+  color: #000000;
+  margin: 6px 0 6px 0;
+  line-height: 1.35;
+}
+
+.result-desc {
+  font-size: 10.5px;
+  color: #333333;
+  line-height: 1.5;
+}
+
+/* Modal / Janelas de Diálogo */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 12px;
+}
+
+.modal-dialog {
+  background-color: #ece9d8;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 4px 4px 14px rgba(0,0,0,0.6);
+}
+
+.modal-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Input Real Editável para Notas */
+.modal-input-grade {
+  background-color: #ffffff;
+  padding: 12px 14px;
+  text-align: center;
+  font-size: 34px;
+  font-weight: bold;
+  color: #0a246a;
+  letter-spacing: 1px;
+  width: 100%;
+  outline: none;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+.modal-input-grade:focus {
+  background-color: #fffff0;
+  border-top: 2px solid #0a246a;
+  border-left: 2px solid #0a246a;
+}
+
+.preview-nota-box {
+  text-align: center;
+  font-weight: bold;
+  color: #0a246a;
+  font-size: 13px;
+  padding: 6px;
+  background: #f7f6f0;
+  border: 1px dashed #999999;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Barra de Status Windows 2000 */
+.win2000-statusbar {
+  display: flex;
+  align-items: center;
+  padding: 3px 4px;
+  background-color: #ece9d8;
+  border-top: 1px solid #716f64;
+  font-size: 11px;
+  color: #000000;
+  user-select: none;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.statusbar-panel {
+  padding: 3px 8px;
+  border-top: 1px solid #716f64;
+  border-left: 1px solid #716f64;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  background: #ece9d8;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.statusbar-panel-right {
+  flex: 1;
+  justify-content: flex-end;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link-autor {
+  color: #0a246a;
+  text-decoration: underline;
+  font-weight: bold;
+}
+
+.link-autor:hover {
+  color: #d13076;
+}
+
+/* Responsividade para Smartphones */
+@media (max-width: 600px) {
+  body {
+    padding: 6px;
+    justify-content: flex-start;
+  }
+
+  .win2000-window {
+    max-width: 100%;
+    box-shadow: none;
+  }
+
+  .win2000-body {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .inst-banner {
+    padding: 6px 10px;
+    min-height: auto;
+  }
+
+  .inst-banner img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .inst-banner-formula {
+    font-size: 11px;
+  }
+
+  button.win2000-btn.btn-touch {
+    min-height: 36px;
+    font-size: 12px;
+  }
+
+  .win2000-menubar {
+    gap: 5px;
+    padding: 4px 6px;
+  }
+
+  button.win2000-btn.menubar-btn {
+    flex: 1;
+    min-width: 0;
+    min-height: 32px;
+    padding: 3px 4px;
+    font-size: 10.5px;
+    gap: 4px;
+  }
+
+  .win2000-statusbar {
+    flex-wrap: wrap;
+  }
+
+  .statusbar-panel-right {
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+    width: 100%;
+    font-size: 10.5px;
+    padding: 4px 6px;
+  }
+}
+
+/* ==========================================
+   PERFIL, MENU LATERAL (DRAWER) E DASHBOARD
+   ========================================== */
+.profile-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #000000;
+  background-color: #ece9d8;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #404040;
+  border-bottom: 1px solid #404040;
+  cursor: pointer;
+  max-width: 150px;
+}
+
+.profile-trigger-btn:active {
+  border-top: 1px solid #404040;
+  border-left: 1px solid #404040;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+}
+
+.profile-trigger-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  z-index: 950;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.drawer-panel {
+  width: 280px;
+  max-width: 86vw;
+  height: 100%;
+  background-color: #ece9d8;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 4px 0 14px rgba(0, 0, 0, 0.55);
+}
+
+.drawer-profile-card {
+  background-color: #ffffff;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-profile-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.drawer-avatar-frame {
+  width: 44px;
+  height: 44px;
+  background-color: #f4f3ee;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.drawer-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.drawer-menu-btn {
+  width: 100%;
+  justify-content: flex-start !important;
+  gap: 8px;
+  padding: 7px 10px !important;
+  font-size: 12px !important;
+  font-weight: bold;
+  text-align: left;
+}
+
+.drawer-menu-btn.active {
+  background-color: #dbe7f5;
+  color: #0a246a;
+}
+
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.avatar-option-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  background-color: #ece9d8;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.avatar-option-btn.selected {
+  background-color: #cfe2ff;
+  outline: 2px solid #0a246a;
+  font-weight: bold;
+  color: #0a246a;
+}
+
+/* Dashboard de Progresso Acadêmico */
+.dash-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: bold;
+  color: #222222;
+  margin-bottom: 4px;
+}
+
+.dash-progress-track {
+  width: 100%;
+  height: 16px;
+  background-color: #ffffff;
+  position: relative;
+  overflow: hidden;
+  padding: 2px;
+}
+
+.dash-progress-fill {
+  height: 100%;
+  background: linear-gradient(180deg, #43a047 0%, #2e7d32 100%);
+  border-right: 1px solid #1b5e20;
+  transition: width 0.25s ease;
+}
+
+.dash-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.dash-stat-box {
+  background-color: #ffffff;
+  padding: 6px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dash-stat-val {
+  font-size: 15px;
+  font-weight: bold;
+  color: #0a246a;
+}
+
+.dash-stat-lbl {
+  font-size: 10px;
+  color: #444444;
+}
+
+.dash-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.dash-tab-btn {
+  flex: 1;
+  min-width: 90px;
+  font-size: 11px !important;
+  padding: 5px 6px !important;
+}
+
+.dash-tab-btn.active {
+  background-color: #0a246a;
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.dash-list-container {
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background-color: #ffffff;
+}
+
+.dash-course-item {
+  border: 1px solid #d4d0c8;
+  background-color: #faf9f5;
+  padding: 6px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash-course-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.dash-course-title {
+  font-size: 11.5px;
+  font-weight: bold;
+  color: #0a246a;
+  word-break: break-word;
+}
+
+.dash-course-meta {
+  font-size: 10px;
+  color: #555555;
+}
+
+.dash-badge {
+  font-size: 10px;
+  font-weight: bold;
+  padding: 2px 6px;
+  border: 1px solid;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dash-badge-aprovada {
+  background-color: #e8f8e8;
+  color: #006600;
+  border-color: #77b877;
+}
+
+.dash-badge-pendente {
+  background-color: #fff4e5;
+  color: #9a4d00;
+  border-color: #d99b43;
+}
+
+.dash-badge-cursando {
+  background-color: #e6f0ff;
+  color: #0a246a;
+  border-color: #6b93c9;
+}
+
+.dash-badge-reprovada {
+  background-color: #fde8e8;
+  color: #b00000;
+  border-color: #d47a7a;
+}
+
+/* Fluxograma estilo Windows 2000 */
+.fluxo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 10px;
+  color: #333333;
+  margin-bottom: 4px;
+}
+
+.fluxo-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fluxo-dot {
+  width: 10px;
+  height: 10px;
+  border: 1px solid #404040;
+  display: inline-block;
+}
+
+.fluxo-grid {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px;
+  background-color: #ffffff;
+  max-height: 360px;
+  align-items: flex-start;
+}
+
+.fluxo-col {
+  min-width: 136px;
+  width: 136px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fluxo-col-header {
+  background-color: #d4d0c8;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #404040;
+  border-bottom: 1px solid #404040;
+  padding: 4px 6px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: bold;
+  color: #0a246a;
+}
+
+.fluxo-card {
+  border: 1.5px solid #808080;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: pointer;
+  text-align: left;
+  min-height: 54px;
+  justify-content: space-between;
+  box-shadow: 1px 1px 0px #d4d0c8;
+}
+
+.fluxo-card:hover {
+  filter: brightness(0.97);
+}
+
+.fluxo-card-nome {
+  font-size: 10px;
+  font-weight: bold;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.fluxo-card-meta {
+  font-size: 9.5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.9;
+}
+
+.fluxo-aprovada {
+  background-color: #e6f4ea;
+  border-color: #2e7d32;
+  color: #1b5e20;
+}
+
+.fluxo-cursando {
+  background-color: #e8f0fe;
+  border-color: #1565c0;
+  color: #0a246a;
+}
+
+.fluxo-pendente {
+  background-color: #f5f4ee;
+  border-color: #808080;
+  color: #333333;
+}
+
+.fluxo-reprovada {
+  background-color: #fce8e6;
+  border-color: #c62828;
+  color: #8e0000;
+}
+
+.fluxo-card.dragging {
+  opacity: 0.45;
+  outline: 2px dashed #b00000;
+}
+
+.fluxo-trash-zone {
+  margin-top: 6px;
+  padding: 6px 10px;
+  background-color: #ece9d8;
+  border: 2px dashed #808080;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #555555;
+  user-select: none;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.fluxo-trash-zone.drag-active {
+  border-color: #b00000;
+  background-color: #fff5f5;
+  color: #b00000;
+  font-weight: bold;
+}
+
+.fluxo-trash-zone.drag-over {
+  border-style: solid;
+  border-color: #b00000;
+  background-color: #fde8e8;
+  color: #8e0000;
+  font-weight: bold;
+}
+
+/* Coluna única de optativas no modal +Disciplina (mesma largura das colunas do Fluxograma) */
+.fluxo-optativas-layout {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.fluxo-optativas-col-wrap {
+  width: 168px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fluxo-optativas-scroll {
+  width: 168px;
+  max-height: 280px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: #ffffff;
+  padding: 6px 8px 6px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.fluxo-optativas-scroll .fluxo-card {
+  width: 136px;
+  flex-shrink: 0;
+}
+
+.fluxo-card.selected-opt {
+  outline: 2px solid #0a246a;
+  background-color: #dbe7f5;
+  color: #0a246a;
+}
+
+.dash-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@media (max-width: 520px) {
+  .dash-actions-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .dash-actions-bar .win2000-btn {
+    width: 100%;
+    padding-left: 6px;
+    padding-right: 6px;
+    font-size: 11px;
+  }
+}

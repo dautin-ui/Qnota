@@ -1,0 +1,9 @@
+# Backups locais versionados (o próprio Git já mantém o histórico)
+versoes/
+
+# Binários e arquivos legados/temporários
+*.exe
+*.log
+Thumbs.db
+.DS_Store
+android-project/

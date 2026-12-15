@@ -1,0 +1,22 @@
+{
+  "name": "Qnota - Sistema de Avaliação Acadêmica",
+  "short_name": "Qnota",
+  "description": "Calculadora acadêmica para aprovação sem prova final (UFC e IFCE)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#008080",
+  "theme_color": "#008080",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./logo_ufc.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./logo_ifce.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png"
+    }
+  ]
+}

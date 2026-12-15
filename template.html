@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Qnota</title>
+
+  <!-- Configurações PWA e Mobile para Android e iOS -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./app_icon.ico">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Qnota">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#008080">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <!-- JANELA PRINCIPAL ESTILO WINDOWS 2000 -->
+  <div class="win2000-window bevel-raised">
+
+    <!-- Barra de Título -->
+    <div class="win2000-titlebar">
+      <div class="win2000-titlebar-title">
+        <img src="./app_icon.ico" width="14" height="14" alt="Qnota" onerror="this.style.display='none'">
+        <span>Qnota</span>
+      </div>
+      <div class="win2000-titlebar-buttons" style="align-items: center; gap: 6px;">
+        <button type="button" id="btnPerfilHome" class="profile-trigger-btn" onclick="abrirMenuLateral()" title="Abrir menu do perfil">
+          <span id="headerAvatarIcon"></span>
+          <span id="headerPerfilNome" class="profile-trigger-name">Estudante</span>
+        </button>
+        <button type="button" class="win2000-btn-title win2000-btn-help" onclick="mostrarAjuda()" title="Ajuda">?</button>
+      </div>
+    </div>
+
+    <!-- Barra de Menus Clássica -->
+    <div id="menubarCalculadora" class="win2000-menubar">
+      <button type="button" id="btnSalvarMateriaMenu" class="win2000-btn btn-touch menubar-btn" onclick="abrirModalSalvarMateria()">
+        <span data-pixel-icon="floppy" data-size="13"></span><span>Salvar Matéria</span>
+      </button>
+      <button type="button" class="win2000-btn btn-touch menubar-btn" onclick="abrirModalHistorico()">
+        <span data-pixel-icon="history" data-size="13"></span><span>Histórico</span>
+      </button>
+      <button type="button" class="win2000-btn btn-touch menubar-btn" onclick="limparTudo()">
+        <span data-pixel-icon="broom" data-size="13"></span><span>Limpar Notas</span>
+      </button>
+    </div>
+
+    <!-- Barra de Indicação de Matéria Ativa (Carregada do Histórico) -->
+    <div id="barraMateriaAtiva" class="hidden" style="background: #ffffdf; border-bottom: 1px solid #d4c898; padding: 4px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+      <div style="display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+        <span data-pixel-icon="pencil" data-size="13"></span>
+        <span style="font-size: 11px; color: #443300;">
+          Editando: <strong id="lblNomeMateriaAtiva" style="color: #0a246a;">--</strong>
+          <span style="font-size: 10px; color: #776600;">(Salvo automaticamente)</span>
+        </span>
+      </div>
+      <button type="button" class="win2000-btn btn-touch" style="font-size: 10px; padding: 2px 8px; font-weight: bold; white-space: nowrap;" onclick="desvincularMateriaAtiva()" title="Iniciar nova matéria sem sobrescrever a atual">
+        Nova Matéria
+      </button>
+    </div>
+
+    <!-- Corpo do Programa -->
+    <div class="win2000-body">
+      <div id="viewCalculadora" style="display: flex; flex-direction: column; gap: 10px;">
+
+      <!-- Controles Desfazer / Refazer -->
+      <div class="undo-redo-bar">
+        <button type="button" id="btnUndo" class="win2000-btn undo-redo-btn" onclick="desfazer()" title="Desfazer (Ctrl+Z)" disabled>
+          <span data-pixel-icon="undo" data-size="11"></span><span>Desfazer</span>
+        </button>
+        <button type="button" id="btnRedo" class="win2000-btn undo-redo-btn" onclick="refazer()" title="Refazer (Ctrl+Y)" disabled>
+          <span>Refazer</span><span data-pixel-icon="redo" data-size="11"></span>
+        </button>
+      </div>
+
+      <!-- Banner de Instituição com Logos Oficiais (Clicável para trocar) -->
+      <div class="inst-banner bevel-sunken" onclick="abrirModalInstituicao()" title="Clique para alternar entre UFC e IFCE">
+        <img id="imgLogoInst" src="" alt="Logo Instituição">
+        <div style="flex: 1;">
+          <span class="inst-banner-title">Fórmula Oficial da Média:</span>
+          <span id="lblFormulaTexto" class="inst-banner-formula">
+            Universidade Federal do Ceará (UFC) • MP = (N1 + N2) / 2 ≥ 7,0
+          </span>
+          <span class="inst-banner-hint">Toque aqui para alternar entre UFC e IFCE.</span>
+        </div>
+      </div>
+
+      <!-- SEÇÃO UFC (AVALIAÇÕES SEM DIVISÃO DE ETAPAS) -->
+      <div id="secaoUFC" style="display: flex; flex-direction: column; gap: 10px;">
+        <fieldset class="win2000-group">
+          <legend class="win2000-legend">Avaliações da Disciplina (UFC)</legend>
+
+          <div class="mural-header-row">
+            <button class="win2000-btn btn-touch" style="font-weight: bold;" onclick="abrirModalNota('UFC')">
+              + Adicionar Avaliação
+            </button>
+            <span id="badgeMediaUFC" class="badge-media">Média Parcial: --</span>
+          </div>
+
+          <div id="containerUFC" class="chips-container bevel-sunken">
+            <span style="color: #888888; font-style: italic; font-size: 11px;">(Nenhuma avaliação adicionada)</span>
+          </div>
+
+          <!-- Stepper Caixa de Provas Previstas UFC -->
+          <div class="stepper-box bevel-sunken">
+            <span class="stepper-label">Quantidade total de avaliações previstas:</span>
+            <div class="stepper-controls">
+              <button class="win2000-btn btn-touch" style="width: 32px; font-weight: bold;" onclick="diminuirQtdUFC()">−</button>
+              <span id="lblValorQtdUFC" class="stepper-val">3</span>
+              <button class="win2000-btn btn-touch" style="width: 32px; font-weight: bold;" onclick="aumentarQtdUFC()">+</button>
+            </div>
+          </div>
+
+          <!-- Bônus na Média da Disciplina UFC -->
+          <div class="stepper-box bevel-sunken" style="background: #fffef2; border-color: #d4c898;">
+            <div style="flex: 1;">
+              <span class="stepper-label" style="font-weight: bold; color: #0a246a; display: flex; align-items: center; gap: 5px;">
+                Bônus na Média da Disciplina:
+              </span>
+              <span style="font-size: 10px; color: #555555; display: block; margin-top: 2px;">
+                Pontos adicionados direto na Média Parcial da UFC
+              </span>
+            </div>
+            <div class="stepper-controls">
+              <button type="button" class="win2000-btn btn-touch" style="width: 32px; font-weight: bold; font-size: 14px;" onclick="alterarPontosExtras('UFC', -0.25)" title="Diminuir 0,25 ponto">−</button>
+              <button type="button" id="lblPontosExtrasUFC" class="win2000-btn btn-touch" style="min-width: 52px; font-weight: bold; font-size: 12px; color: #b46400; background: #ffffff;" onclick="abrirModalPontosExtras('UFC')" title="Clique para digitar valor">
+                +0,0
+              </button>
+              <button type="button" class="win2000-btn btn-touch" style="width: 32px; font-weight: bold; font-size: 14px;" onclick="alterarPontosExtras('UFC', 0.25)" title="Aumentar 0,25 ponto">+</button>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- SEÇÃO IFCE (ETAPAS N1 E N2) -->
+      <div id="secaoIFCE" style="display: flex; flex-direction: column; gap: 10px;">
+        <!-- MURAL: ETAPA N1 -->
+        <fieldset class="win2000-group">
+          <legend class="win2000-legend">Informações da Etapa N1</legend>
+
+          <div class="mural-header-row">
+            <button class="win2000-btn btn-touch" style="font-weight: bold;" onclick="abrirModalTipoN1()">
+              + Adicionar na N1
+            </button>
+            <span id="badgeMediaN1" class="badge-media">Média N1: --</span>
+          </div>
+
+          <div id="containerN1" class="chips-container bevel-sunken">
+            <span style="color: #888888; font-style: italic; font-size: 11px;">(Nenhuma avaliação adicionada na N1)</span>
+          </div>
+
+          <!-- Bônus na Etapa N1 -->
+          <div class="stepper-box bevel-sunken" style="background: #fffef2; border-color: #d4c898;">
+            <div style="flex: 1;">
+              <span class="stepper-label" style="font-weight: bold; color: #0a246a; display: flex; align-items: center; gap: 5px;">
+                Bônus na Etapa N1:
+              </span>
+              <span style="font-size: 10px; color: #555555; display: block; margin-top: 2px;">
+                Pontos extras somados diretamente na nota da N1
+              </span>
+            </div>
+            <div class="stepper-controls">
+              <button type="button" class="win2000-btn btn-touch" style="width: 32px; font-weight: bold; font-size: 14px;" onclick="alterarPontosExtras('N1', -0.25)" title="Diminuir 0,25 ponto">−</button>
+              <button type="button" id="lblPontosExtrasN1" class="win2000-btn btn-touch" style="min-width: 52px; font-weight: bold; font-size: 12px; color: #b46400; background: #ffffff;" onclick="abrirModalPontosExtras('N1')" title="Clique para digitar valor">
+                +0,0
+              </button>
+              <button type="button" class="win2000-btn btn-touch" style="width: 32px; font-weight: bold; font-size: 14px;" onclick="alterarPontosExtras('N1', 0.25)" title="Aumentar 0,25 ponto">+</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- MURAL: ETAPA N2 -->
+        <fieldset class="win2000-group">
+          <legend class="win2000-legend">Informações da Etapa N2</legend>
+
+          <div class="mural-header-row">
+            <button class="win2000-btn btn-touch" style="font-weight: bold;" onclick="abrirModalTipoN2()">
+              + Adicionar na N2
+            </button>
+            <span id="badgeMediaN2" class="badge-media">Média N2: --</span>
+          </div>
+
+          <div id="containerN2" class="chips-container bevel-sunken">
+            <span style="color: #888888; font-style: italic; font-size: 11px;">(Nenhuma avaliação adicionada na N2)</span>
+          </div>
+
+          <!-- Stepper Caixa de Provas Planejadas IFCE -->
+          <div id="boxPlanejadoN2" class="stepper-box bevel-sunken">
+            <span class="stepper-label">Quantidade total de avaliações planejadas na N2:</span>
+            <div class="stepper-controls">
+              <button class="win2000-btn btn-touch" style="width: 32px; font-weight: bold;" onclick="diminuirQtd()">−</button>
+              <span id="lblValorQtd" class="stepper-val">2</span>
+              <button class="win2000-btn btn-touch" style="width: 32px; font-weight: bold;" onclick="aumentarQtd()">+</button>
+            </div>
+          </div>
+
+          <!-- Bônus na Etapa N2 -->
+          <div class="stepper-box bevel-sunken" style="background: #fffef2; border-color: #d4c898;">
+            <div style="flex: 1;">
+              <span class="stepper-label" style="font-weight: bold; color: #0a246a; display: flex; align-items: center; gap: 5px;">
+                Bônus na Etapa N2:
+              </span>
+              <span style="font-size: 10px; color: #555555; display: block; margin-top: 2px;">
+                Pontos extras somados diretamente na nota da N2
+              </span>
+            </div>
+            <div class="stepper-controls">
+              <button type="button" class="win2000-btn btn-touch" style="width: 32px; font-weight: bold; font-size: 14px;" onclick="alterarPontosExtras('N2', -0.25)" title="Diminuir 0,25 ponto">−</button>
+              <button type="button" id="lblPontosExtrasN2" class="win2000-btn btn-touch" style="min-width: 52px; font-weight: bold; font-size: 12px; color: #b46400; background: #ffffff;" onclick="abrirModalPontosExtras('N2')" title="Clique para digitar valor">
+                +0,0
+              </button>
+              <button type="button" class="win2000-btn btn-touch" style="width: 32px; font-weight: bold; font-size: 14px;" onclick="alterarPontosExtras('N2', 0.25)" title="Aumentar 0,25 ponto">+</button>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- MURAL: RESULTADO E SITUAÇÃO ACADÊMICA (Fim da janela do programa) -->
+      <fieldset class="win2000-group">
+        <legend class="win2000-legend">Situação de Média</legend>
+        <div class="result-panel bevel-sunken">
+          <div id="lblStatusResultado" class="result-status">STATUS: AGUARDANDO DADOS</div>
+          <div id="lblDestaqueResultado" class="result-destaque">Adicione as avaliações para calcular</div>
+          <div id="lblDescricaoResultado" class="result-desc">
+            O Qnota calculará exatamente quanto você precisa tirar na próxima avaliação para passar direto com média parcial (MP) ≥ 7,0 sem precisar fazer a prova final.
+          </div>
+        </div>
+      </fieldset>
+      </div>
+
+      <!-- VISÃO DASHBOARD DE PROGRESSO ACADÊMICO -->
+      <div id="viewDashboard" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="dash-actions-bar">
+          <button type="button" class="win2000-btn btn-touch" onclick="alternarVisao('calculadora')" style="font-weight: bold;">
+            <span data-pixel-icon="calc" data-size="13"></span><span>Voltar à Calculadora</span>
+          </button>
+          <button type="button" class="win2000-btn btn-touch" onclick="abrirModalImportarGrade()" title="Enviar PDF ou texto da grade/matriz curricular do curso">
+            <span data-pixel-icon="note" data-size="13"></span><span>Carregar Grade</span>
+          </button>
+          <button type="button" class="win2000-btn btn-touch" onclick="abrirModalImportarHistorico()" style="font-weight: bold; color: #0a246a;">
+            <span data-pixel-icon="upload" data-size="13"></span><span>Carregar Histórico</span>
+          </button>
+          <button type="button" class="win2000-btn btn-touch" onclick="abrirModalAddDisciplinaDash()" title="Adicionar optativas da grade">
+            + Disciplina
+          </button>
+        </div>
+
+        <fieldset class="win2000-group">
+          <legend class="win2000-legend">Progresso no Curso</legend>
+          <div class="dash-progress-header">
+            <span id="dashCursoNome">Curso não informado</span>
+            <span id="dashProgressLabel">0% (0h / 0h)</span>
+          </div>
+          <div class="dash-progress-track bevel-sunken">
+            <div id="dashProgressBar" class="dash-progress-fill" style="width: 0%;"></div>
+          </div>
+          <div class="dash-stats-grid" style="margin-top: 6px;">
+            <div class="dash-stat-box bevel-sunken">
+              <span id="dashStatAprovadas" class="dash-stat-val" style="color: #006600;">0</span>
+              <span class="dash-stat-lbl">Aprovadas</span>
+            </div>
+            <div class="dash-stat-box bevel-sunken">
+              <span id="dashStatFaltam" class="dash-stat-val" style="color: #b46400;">0</span>
+              <span class="dash-stat-lbl">Faltam</span>
+            </div>
+            <div class="dash-stat-box bevel-sunken">
+              <span id="dashStatMedia" class="dash-stat-val">--</span>
+              <span class="dash-stat-lbl">Média / CR</span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="win2000-group">
+          <legend class="win2000-legend">Disciplinas e Fluxograma</legend>
+          <div class="dash-tabs">
+            <button type="button" id="dashTabFluxograma" class="win2000-btn dash-tab-btn active" onclick="filtrarDashboard('fluxograma')">
+              Fluxograma
+            </button>
+            <button type="button" id="dashTabAprovadas" class="win2000-btn dash-tab-btn" onclick="filtrarDashboard('aprovada')">
+              Aprovadas (<span id="lblQtdAprovadas">0</span>)
+            </button>
+            <button type="button" id="dashTabFaltam" class="win2000-btn dash-tab-btn" onclick="filtrarDashboard('faltam')">
+              Faltam (<span id="lblQtdFaltam">0</span>)
+            </button>
+            <button type="button" id="dashTabCursando" class="win2000-btn dash-tab-btn" onclick="filtrarDashboard('cursando')">
+              Em Curso (<span id="lblQtdCursando">0</span>)
+            </button>
+            <button type="button" id="dashTabTodas" class="win2000-btn dash-tab-btn" onclick="filtrarDashboard('todas')">
+              Todas (<span id="lblQtdTodas">0</span>)
+            </button>
+          </div>
+          <div id="dashFluxogramaWrapper">
+            <div class="fluxo-legend">
+              <span class="fluxo-legend-item"><span class="fluxo-dot" style="background:#e6f4ea;border-color:#2e7d32;"></span>Aprovada</span>
+              <span class="fluxo-legend-item"><span class="fluxo-dot" style="background:#e8f0fe;border-color:#1565c0;"></span>Em curso</span>
+              <span class="fluxo-legend-item"><span class="fluxo-dot" style="background:#f5f4ee;border-color:#808080;"></span>Não cursada</span>
+              <span class="fluxo-legend-item"><span class="fluxo-dot" style="background:#fce8e6;border-color:#c62828;"></span>Reprovada</span>
+            </div>
+            <div id="dashFluxogramaContainer" class="fluxo-grid bevel-sunken"></div>
+            <div id="fluxoTrashZone" class="fluxo-trash-zone" ondragover="permitirSoltarLixeira(event)" ondragleave="sairLixeiraFluxo(event)" ondrop="soltarNaLixeiraFluxo(event)">
+              <span data-pixel-icon="trash" data-size="14"></span>
+              <span>Arraste uma matéria até aqui para removê-la (no celular, segure e arraste)</span>
+            </div>
+          </div>
+          <div id="dashListaDisciplinas" class="dash-list-container bevel-sunken hidden">
+            <span style="color: #888888; font-style: italic; font-size: 11px;">Nenhum histórico carregado. Clique em "Carregar Histórico" (PDF) ou em "Carregar Grade".</span>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 6px; margin-top: 2px;">
+            <button type="button" class="win2000-btn" style="font-size: 10.5px; color: #b00000;" onclick="limparDashboard()">Limpar Dados</button>
+          </div>
+        </fieldset>
+      </div>
+
+    </div>
+
+    <!-- Barra de Status Clássica Windows 2000 -->
+    <div class="win2000-statusbar">
+      <div class="statusbar-panel statusbar-panel-right">
+        <span>© 2026 Qnota • Por <a href="https://www.instagram.com/adauto_rn" target="_blank" rel="noopener noreferrer" class="link-autor">@adauto_rn</a></span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MODAL / DIALOG ESCOLHER MODO DA N1 (NOTA POR NOTA OU MÉDIA DIRETA) -->
+  <div id="modalTipoN1" class="modal-overlay hidden" onclick="fecharModalSeClicarFora(event, 'modalTipoN1')">
+    <div class="modal-dialog bevel-raised" onclick="event.stopPropagation()" style="max-width: 430px;">
+      <div class="win2000-titlebar">
+        <div class="win2000-titlebar-title">
+          <span>Adicionar na Etapa N1 - Qnota</span>
+        </div>
+        <div class="win2000-titlebar-buttons">
+          <div class="win2000-btn-title" onclick="fecharModalTipoN1()">✕</div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <span style="font-weight: bold; color: #0a246a; font-size: 12px;">Como você deseja lançar as notas da N1?</span>
+        <span style="color: #444444; font-size: 11px;">
+          Selecione se prefere cadastrar avaliação por avaliação ou inserir diretamente a média final:
+        </span>
+
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
+          <!-- Opção 1: Inserir avaliações (nota a nota) -->
+          <div onclick="escolherModoN1('individual')" class="bevel-sunken" style="display: flex; align-items: center; gap: 12px; padding: 10px; background-color: #ffffff; cursor: pointer;">
+            <span data-pixel-icon="note" data-size="26"></span>
+            <div style="flex: 1;">
+              <strong id="lblModoIndividualTitulo" style="color: #0a246a; font-size: 12px; display: block;">Inserir avaliações (nota a nota)</strong>
+              <div id="lblModoIndividualDesc" style="color: #555555; font-size: 11px; margin-top: 2px;">
+                Insira cada prova ou trabalho individualmente (quantas tiverem) e o Qnota calcula a média para você.
+              </div>
+            </div>
+          </div>
+
+          <!-- Opção 2: Inserir média -->
+          <div onclick="escolherModoN1('media')" class="bevel-sunken" style="display: flex; align-items: center; gap: 12px; padding: 10px; background-color: #ffffff; cursor: pointer;">
+            <span data-pixel-icon="target" data-size="26"></span>
+            <div style="flex: 1;">
+              <strong id="lblModoMediaTitulo" style="color: #0a246a; font-size: 12px; display: block;">Inserir média</strong>
+              <div style="color: #555555; font-size: 11px; margin-top: 2px;">
+                Se a média fechada da N1 já foi calculada ou informada pelo professor, digite o valor direto aqui.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-buttons" style="margin-top: 6px;">
+          <button type="button" class="win2000-btn btn-touch" style="min-width: 85px;" onclick="fecharModalTipoN1()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL / DIALOG ESCOLHER MODO DA N2 (NOTA POR NOTA OU MÉDIA DIRETA) -->
+  <div id="modalTipoN2" class="modal-overlay hidden" onclick="fecharModalSeClicarFora(event, 'modalTipoN2')">
+    <div class="modal-dialog bevel-raised" onclick="event.stopPropagation()" style="max-width: 430px;">
+      <div class="win2000-titlebar">
+        <div class="win2000-titlebar-title">
+          <span>Adicionar na Etapa N2 - Qnota</span>
+        </div>
+        <div class="win2000-titlebar-buttons">
+          <div class="win2000-btn-title" onclick="fecharModalTipoN2()">✕</div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <span style="font-weight: bold; color: #0a246a; font-size: 12px;">Como você deseja lançar as notas da N2?</span>
+        <span style="color: #444444; font-size: 11px;">
+          Selecione se prefere cadastrar avaliação por avaliação ou inserir diretamente a média final:
+        </span>
+
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
+          <!-- Opção 1: Inserir avaliações (nota a nota) -->
+          <div onclick="escolherModoN2('individual')" class="bevel-sunken" style="display: flex; align-items: center; gap: 12px; padding: 10px; background-color: #ffffff; cursor: pointer;">
+            <span data-pixel-icon="note" data-size="26"></span>
+            <div style="flex: 1;">
+              <strong style="color: #0a246a; font-size: 12px; display: block;">Inserir avaliações (nota a nota)</strong>
+              <div style="color: #555555; font-size: 11px; margin-top: 2px;">
+                Insira as avaliações da N2 e o Qnota calcula a média e a nota necessária na próxima prova.
+              </div>
+            </div>
+          </div>
+
+          <!-- Opção 2: Inserir média -->
+          <div onclick="escolherModoN2('media')" class="bevel-sunken" style="display: flex; align-items: center; gap: 12px; padding: 10px; background-color: #ffffff; cursor: pointer;">
+            <span data-pixel-icon="target" data-size="26"></span>
+            <div style="flex: 1;">
+              <strong style="color: #0a246a; font-size: 12px; display: block;">Inserir média</strong>
+              <div style="color: #555555; font-size: 11px; margin-top: 2px;">
+                Se a média da N2 já foi concluída ou informada pelo professor, digite o valor direto aqui.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-buttons" style="margin-top: 6px;">
+          <button type="button" class="win2000-btn btn-touch" style="min-width: 85px;" onclick="fecharModalTipoN2()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL / DIALOG INSERIR NOTA -->
+  <div id="modalNota" class="modal-overlay hidden" onclick="fecharModalSeClicarFora(event, 'modalNota')">
+    <div class="modal-dialog bevel-raised" onclick="event.stopPropagation()">
+      <div class="win2000-titlebar">
+        <div class="win2000-titlebar-title">
+          <span>Qnota</span>
+        </div>
+        <div class="win2000-titlebar-buttons">
+          <div class="win2000-btn-title" onclick="fecharModalNota()">✕</div>
+        </div>
+      </div>
+      <form id="formNota" class="modal-body" onsubmit="event.preventDefault(); confirmarNota();">
+        <span id="modalNotaTitulo" style="font-weight: bold; color: #0a246a; font-size: 13px;">Nova Avaliação:</span>
+        <span style="color: #444444; font-size: 11px;">
+          Digite a nota pelo teclado do seu dispositivo:
+        </span>
+
+        <input type="text" id="inputNota" class="modal-input-grade" inputmode="decimal" enterkeyhint="done" placeholder="0,0" autocomplete="off">
+
+        <div id="lblPreviewNota" class="preview-nota-box">Nota a ser salva: 0,0</div>
+
+        <label id="rowSomenteBonusModal" style="display: flex; align-items: center; gap: 8px; background: #fffef2; padding: 6px 10px; border: 1px solid #d4c898; cursor: pointer; font-size: 10.5px; color: #0a246a; font-weight: bold;">
+          <input type="checkbox" id="chkSomenteBonus" onchange="toggleSomenteBonus()" style="cursor: pointer;">
+          <span>Somente ponto extra (prova ainda sem nota)</span>
+        </label>
+
+        <div id="rowBonusModal" style="display: flex; align-items: center; justify-content: space-between; background: #fffef2; padding: 6px 10px; border: 1px solid #d4c898; gap: 8px;">
+          <div style="flex: 1; min-width: 0;">
+            <span style="font-weight: bold; color: #0a246a; font-size: 10.5px; display: block;">Ponto Extra nesta Avaliação:</span>
+            <span style="font-size: 9.5px; color: #666666;">Somado à nota (máx. final 10,0)</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 4px;">
+            <button type="button" class="win2000-btn btn-touch" style="width: 28px; font-weight: bold; font-size: 14px;" onclick="alterarBonusModal(-0.25)">−</button>
+            <input type="text" id="inputBonusModal" inputmode="decimal" enterkeyhint="done" placeholder="0,0" autocomplete="off" style="width: 50px; height: 28px; text-align: center; font-weight: bold; font-size: 12px; border: 1px solid #808080; background: #ffffff; color: #b46400;">
+            <button type="button" class="win2000-btn btn-touch" style="width: 28px; font-weight: bold; font-size: 14px;" onclick="alterarBonusModal(0.25)">+</button>
+            <button type="button" class="win2000-btn btn-touch" style="font-size: 10px; padding: 2px 6px; color: #b00000; font-weight: bold;" onclick="zerarBonusModal()" title="Retirar ponto extra desta avaliação">Zerar</button>
+          </div>
+        </div>
+
+        <div id="rowPesoModal" style="display: flex; align-items: center; justify-content: space-between; background: #f7f6f0; padding: 6px 10px; border: 1px solid #d4d0c8;">
+          <div>
+            <span style="font-weight: bold; color: #0a246a; font-size: 11px; display: block;">Peso da Avaliação:</span>
+            <span style="font-size: 10px; color: #666666;">Padrão: 1 (altere se tiver peso diferente)</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 4px;">
+            <button type="button" class="win2000-btn btn-touch" style="width: 28px; font-weight: bold; font-size: 14px;" onclick="alterarPesoModal(-1)">−</button>
+            <input type="number" id="inputPesoModal" value="1" min="1" max="50" tabindex="-1" enterkeyhint="done" style="width: 38px; height: 28px; text-align: center; font-weight: bold; font-size: 13px; border: 1px solid #808080; background: #ffffff; color: #0a246a;" onchange="validarPesoModal()">
+            <button type="button" class="win2000-btn btn-touch" style="width: 28px; font-weight: bold; font-size: 14px;" onclick="alterarPesoModal(1)">+</button>
+          </div>
+        </div>
+
+        <span style="font-size: 10.5px; color: #555555; line-height: 1.4;">
+          <span style="display: inline-flex; align-items: center; gap: 4px;"><span data-pixel-icon="bulb" data-size="13"></span> <b>Dica de digitação rápida:</b></span><br>
+          • Digite <code>7</code> para nota <b>7,0</b> • <code>78</code> para <b>7,8</b> • <code>10</code> para <b>10,0</b><br>
+          <span style="color: #777777;">(Você também pode digitar com vírgula ou ponto, ex: <code>7,8</code>)</span>
+        </span>
+
+        <div class="modal-buttons">
+          <button type="button" class="win2000-btn btn-touch" style="min-width: 85px;" onclick="fecharModalNota()">Cancelar</button>
+          <button type="submit" id="btnSubmitNota" class="win2000-btn btn-touch" style="min-width: 85px; font-weight: bold;">Salvar Nota</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL / DIALOG EDITAR PESO INDIVIDUAL DE UMA AVALIAÇÃO -->
+  <div id="modalEditarPeso" class="modal-overlay hidden" onclick="fecharModalSeClicarFora(event, 'modalEditarPeso')">
+    <div class="modal-dialog bevel-raised" onclick="event.stopPropagation()" style="max-width: 340px;">
+      <div class="win2000-titlebar">
+        <div class="win2000-titlebar-title">
+          <span>Editar Peso da Avaliação - Qnota</span>
+        </div>
+        <div class="win2000-titlebar-buttons">
+          <div class="win2000-btn-title" onclick="fecharModalEditarPeso()">✕</div>
+        </div>
+      </div>
+      <form id="formEditarPeso" class="modal-body" onsubmit="event.preventDefault(); salvarNovoPeso();">
+        <span id="lblEditarPesoTitulo" style="font-weight: bold; color: #0a246a; font-size: 12px;">Editar Peso da Avaliação:</span>
+        <span style="color: #444444; font-size: 11px;">
+          Altere o peso individual desta avaliação para a média ponderada:
+        </span>
+
+        <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0; background: #f7f6f0; padding: 10px; border: 1px solid #d4d0c8;">
+          <button type="button" class="win2000-btn btn-touch" style="width: 36px; height: 32px; font-weight: bold; font-size: 16px;" onclick="alterarPesoEdit(-1)">−</button>
+          <input type="number" id="inputNovoPeso" min="1" max="50" value="1" enterkeyhint="done" style="width: 55px; height: 32px; text-align: center; font-size: 18px; font-weight: bold; color: #0a246a; border: 1px solid #808080; background: #ffffff;" onchange="validarNovoPeso()">
+          <button type="button" class="win2000-btn btn-touch" style="width: 36px; height: 32px; font-weight: bold; font-size: 16px;" onclick="alterarPesoEdit(1)">+</button>
+        </div>
+
+        <span style="font-size: 10px; color: #666666; line-height: 1.3;">
+          * O peso padrão é 1. Pesos maiores aumentam o impacto desta nota no cálculo final da etapa.
+        </span>
+
+        <div class="modal-buttons" style="margin-top: 6px;">
+          <button type="button" class="win2000-btn btn-touch" style="min-width: 85px;" onclick="fecharModalEditarPeso()">Cancelar</button>
+          <button type="submit" class="win2000-btn btn-touch" style="min-width: 85px; font-weight: bold;">Salvar Peso</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL / DIALOG ESCOLHER INSTITUIÇÃO -->
+  <div id="modalInst" class="modal-overlay hidden" onclick="fecharModalSeClicarFora(event, 'modalInst')">
+    <div class="modal-dialog bevel-raised" onclick="event.stopPropagation()">
+      <div class="win2000-titlebar">
+        <div class="win2000-titlebar-title">
+          <span>Instituição de Ensino</span>
+        </div>
+        <div class="win2000-titlebar-buttons">
+          <div class="win2000-btn-title" onclick="fecharModalInst()">✕</div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <span style="font-weight: bold; color: #0a246a; font-size: 12px;">Selecione a sua Instituição de Ensino:</span>
+        <span style="color: #444444; font-size: 11px;">Clique diretamente na instituição desejada para aplicar imediatamente:</span>
+
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
+          <div onclick="selecionarInst('UFC')" style="display: flex; align-items: center; gap: 12px; padding: 10px; background-color: #ffffff; cursor: pointer;" class="bevel-sunken">
+            <input type="radio" name="rbInst" id="rbUFC" checked style="cursor: pointer;">
+            <img id="imgModalUFC" src="" width="44" height="48" style="object-fit: contain;" alt="UFC">
+            <div>
+              <strong style="color: #0a246a; font-size: 12px; display: block;">Universidade Federal do Ceará (UFC)</strong>
+              <div style="color: #555555; font-size: 11px; margin-top: 2px;">Fórmula: MP = Média Ponderada das Avaliações ≥ 7,0</div>
+            </div>
+          </div>
+
+          <div onclick="selecionarInst('IFCE')" style="display: flex; align-items: center; gap: 12px; padding: 10px; background-color: #ffffff; cursor: pointer;" class="bevel-sunken">
+            <input type="radio" name="rbInst" id="rbIFCE" style="cursor: pointer;">
+            <img id="imgModalIFCE" src="" width="44" height="48" style="object-fit: contain;" alt="IFCE">
+            <div>
+              <strong style="color: #0a246a; font-size: 12px; display: block;">Instituto Federal do Ceará (IFCE)</strong>
+              <div style="color: #555555; font-size: 11px; margin-top: 2px;">Fórmula: MP = (2 × N1 + 3 × N2) / 5 ≥ 7,0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-buttons" style="margin-top: 6px;">
+          <button type="button" class="win2000-btn btn-touch" style="min-width: 85px;" onclick="fecharModalInst()">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL / DIALOG INSERIR PONTOS EXTRAS -->
+  <div id="modalPontosExtras" class="modal-overlay hidden" onclick="fecharModalSeClicarFora(event, 'modalPontosExtras')">
+    <div class="modal-dialog bevel-raised" onclick="event.stopPropagation()" style="max-width: 350px; width: 92%;">
+      <div class="win2000-titlebar">
+        <div class="win2000-titlebar-title">
+          <span id="lblTituloModalBonus">Pontos Extras na Média - Qnota</span>
+        </div>
+        <div class="win2000-titlebar-buttons">
+          <div class="win2000-btn-title" onclick="fecharModalPontosExtras()">✕</div>
+        </div>
+      </div>
+      <form id="formPontosExtras" class="modal-body" onsubmit="event.preventDefault(); confirmarPontosExtras();">
+        <span id="lblSubtituloModalBonus" style="font-weight: bold; color: #0a246a; font-size: 12px;">Pontos Extras / Bônus:</span>
+        <span id="lblDescricaoModalBonus" style="color: #444444; font-size: 11px;">
+          Digite os pontos a serem somados (ex: 0,25, 0,5 ou 1,0):
+        </span>
+        <input type="text" id="inputPontosExtras" class="modal-input-grade" inputmode="decimal" enterkeyhint="done" placeholder="0,0" autocomplete="off" style="margin: 8px 0;">
+        <div id="lblPreviewBonus" class="preview-nota-box">Bônus a ser somado: +0,0</div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; justify-content: center;">
+          <button type="button" class="win2000-btn btn-touch" style="font-size: 10px; padding: 2px 7px;" onclick="definirBonusRapido(0.25)">+0,25</button>
+          <button type="button" class="win2000-btn btn-touch" style="font-size: 10px; padding: 2px 7px;" onclick="definirBonusRapido(0.5)">+0,50</button>
+          <button type="button" class="win2000-btn btn-touch" style="font-size: 10px; padding: 2px 7px;" onclick="definirBonusRapido(0.75)">+0,75</button>
+          <button type="button" class="win2000-btn btn-touch" style="font-size: 10px; padding: 2px 7px;" onclick="definirBonusRapido(1.0)">+1,00</button>
+          <button type="button" class="win2000-btn btn-touch" style="font-size: 10px; padding: 2px 7px;" onclick="definirBonusRapido(1.5)">+1,50</button>
+          <button type="button" class="win2000-btn btn-touch" style="font-size: 10px; padding: 2px 7px; color: #b00000;" onclick="definirBonusRapido(0)">Zerar (0)</button>
+        </div>
+
+        <span style="font-size: 10px; color: #555555; line-height: 1.3; margin-top: 4px;">
+          <span style="display: inline-flex; align-items: center; gap: 4px;"><span data-pixel-icon="bulb" data-size="12"></span> <b>Dica rápida:</b></span> Digite <code>25</code> para <b>2,5</b> ou <code>025</code> para <b>0,25</b> (máx: 5,0). Digite 0 para zerar.
+        </span>
+        <div class="modal-buttons" style="margin-top: 6px;">
+          <button type="button" class="win2000-btn btn-touch" style="min-width: 85px;" onclick="fecharModalPontosExtras()">Cancelar</button>
+          <button type="submit" class="win2000-btn btn-touch" style="min-width: 85px; font-weight: bold;">Salvar Pontos</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL / DIALOG SALVAR MATÉRIA -->
+  <div id="modalSalvarMateria" class="modal-overlay hidden" onclick="fecharModalSeClicarFora(event, 'modalSalvarMateria')">
+    <div class="modal-dialog bevel-raised" onclick="event.stopPropagation()" style="max-width: 420px; width: 95%;">
+      <div class="win2000-titlebar">
+        <div class="win2000-titlebar-title">
+          <span>Salvar Matéria - Qnota</span>
+        </div>
+        <div class="win2000-titlebar-buttons">
+          <div class="win2000-btn-title" onclick="fecharModalSalvarMateria()">✕</div>
+        </div>
+      </div>
+      <form id="formSalvarMateria" class="modal-body" style="gap: 10px;" onsubmit="event.preventDefault(); confirmarSalvarMateria();">
+        <span style="font-weight: bold; color: #0a246a; font-size: 12px;">Salvar notas atuais no Histórico:</span>
+        <span style="color: #444444; font-size: 11px;">
+          Digite o nome da disciplina para guardar este cálculo em um card de visualização:
+        </span>
+
+        <input type="text" id="inputNomeMateria" enterkeyhint="done" placeholder="Ex: Cálculo 1, Física, Estrutura de Dados..." style="width: 100%; height: 32px; padding: 4px 8px; font-size: 13px; font-weight: bold; color: #0a246a; border: 1px solid #808080; background: #ffffff;">
+
+        <div id="resumoSalvarMateria" class="bevel-sunken" style="background: #ffffff; padding: 8px; font-size: 11px; color: #333333; line-height: 1.45;">
+          <!-- Preenchido dinamicamente via JS -->
+        </div>
+
+        <div class="modal-buttons" style="margin-top: 4px;">
+          <button type="button" class="win2000-btn btn-touch" style="min-width: 85px;" onclick="fecharModalSalvarMateria()">Cancelar</button>
+          <button type="submit" class="win2000-btn btn-touch" style="min-width: 85px; font-weight: bold;">Salvar Matéria</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL / DIALOG HISTÓRICO DE MATÉRIAS SALVAS -->
+  <div id="modalHistorico" class="modal-overlay hidden" onclick="fecharModalSeClicarFora(event, 'modalHistorico')">
+    <div class="modal-dialog bevel-raised" onclick="event.stopPropagation()" style="max-width: 520px; width: 95%;">
+      <div class="win2000-titlebar">
+        <div class="win2000-titlebar-title">
+          <span>Histórico de Matérias - Qnota</span>
+        </div>
+        <div class="win2000-titlebar-buttons">
+          <div class="win2000-btn-title" onclick="fecharModalHistorico()">✕</div>
+        </div>
+      </div>
+      <div class="modal-body" style="gap: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-weight: bold; color: #0a246a; font-size: 12px;">Matérias Salvas:</span>
+          <span style="font-size: 10.5px; color: #555555;">(Clique em Editar para carregar no programa)</span>
+        </div>
+
+        <div id="listaHistorico" class="bevel-sunken" style="max-height: 380px; min-height: 120px; overflow-y: auto; background-color: #f0eee5; padding: 8px; display: flex; flex-direction: column; gap: 8px;">
+          <!-- Cards injetados via JavaScript -->
+        </div>
+
+        <div class="modal-buttons" style="justify-content: space-between; margin-top: 6px;">
+          <button type="button" class="win2000-btn btn-touch" style="color: #b00000; font-weight: bold;" onclick="limparHistorico()">Limpar Tudo</button>
+          <button type="button" class="win2000-btn btn-touch" style="min-width: 85px; font-weight: bold;" onclick="fecharModalHistorico()">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL / DIALOG CAIXA DE MENSAGEM RETRÔ WINDOWS 2000 -->
+  <div id="modalMensagem" class="modal-overlay hidden" onclick="fecharModalSeClicarFora(event, 'modalMensagem')">
+    <div class="modal-dialog bevel-raised" onclick="event.stopPropagation()" style="max-width: 440px; width: 94%;">
+      <div class="win2000-titlebar">
+        <div class="win2000-titlebar-title">
+          <span id="lblMsgTitulo">Qnota</span>
+        </div>
+        <div class="win2000-titlebar-buttons">
+          <div class="win2000-btn-title" onclick="fecharModalMensagem()">✕</div>
+        </div>
+      </div>
+      <div class="modal-body" style="gap: 12px; padding: 14px;">
+        <div style="display: flex; align-items: flex-start; gap: 12px;">
+          <div id="msgIcone" style="line-height: 1; user-select: none; flex-shrink: 0;">
+            <span data-pixel-icon="info" data-size="26"></span>
+          </div>
+          <div id="msgTexto" style="font-size: 11.5px; color: #000000; line-height: 1.5; flex: 1; min-width: 0; max-height: 68vh; overflow-y: auto; overflow-wrap: break-word;"></div>
+        </div>
+        <div id="msgBotoesContainer" class="modal-buttons" style="justify-content: center; gap: 10px; margin-top: 2px;">
+          <!-- Botões injetados dinamicamente via JavaScript -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENU LATERAL (DRAWER) DO PERFIL -->
+  <div id="drawerMenu" class="drawer-overlay hidden" onclick="fecharMenuLateral()">
+    <div class="drawer-panel bevel-raised" onclick="event.stopPropagation()">
+      <div class="win2000-titlebar">
+        <div class="win2000-titlebar-title">
+          <span>Perfil e Navegação - Qnota</span>
+        </div>
+        <div class="win2000-titlebar-buttons">
+          <div class="win2000-btn-title" onclick="fecharMenuLateral()">✕</div>
+        </div>
+      </div>
+
+      <div class="drawer-menu-list">
+        <div class="drawer-profile-card bevel-sunken">
+          <div class="drawer-profile-top">
+            <div id="drawerAvatarFrame" class="drawer-avatar-frame bevel-raised"></div>
+            <div style="min-width: 0; flex: 1;">
+              <div id="drawerPerfilNome" style="font-size: 13px; font-weight: bold; color: #0a246a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Estudante</div>
+              <div id="drawerPerfilResumo" style="font-size: 10.5px; color: #555555;">Perfil salvo no navegador</div>
+            </div>
+          </div>
+          <button type="button" class="win2000-btn btn-touch" onclick="abrirModalPerfil()" style="font-size: 11px; font-weight: bold;">
+            <span data-pixel-icon="pencil" data-size="12"></span><span>Editar Nome e Avatar</span>
+          </button>
+        </div>
+
+        <button type="button" id="btnNavCalc" class="win2000-btn btn-touch drawer-menu-btn active" onclick="navegarViaMenu('calculadora')">
+          <span data-pixel-icon="calc" data-size="15"></span><span>Calculadora de Média</span>
+        </button>
+
+        <button type="button" id="btnNavDash" class="win2000-btn btn-touch drawer-menu-btn" onclick="navegarViaMenu('dashboard')">
+          <span data-pixel-icon="chart" data-size="15"></span><span>Dashboard de Progresso</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR PERFIL (NOME E AVATAR PIXEL ART) -->
+  <div id="modalPerfil" class="modal-overlay hidden" onclick="fecharModalSeClicarFora(event, 'modalPerfil')">
+    <div class="modal-dialog bevel-raised" onclick="event.stopPropagation()" style="max-width: 390px;">
+      <div class="win2000-titlebar">
+        <div class="win2000-titlebar-title">
+          <span>Editar Perfil - Qnota</span>
+        </div>
+        <div class="win2000-titlebar-buttons">
+          <div class="win2000-btn-title" onclick="fecharModalPerfil()">✕</div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <label for="txtPerfilNome" style="font-weight: bold; color: #0a246a; font-size: 12px;">Nome de Usuário:</label>
+          <input type="text" id="txtPerfilNome" class="modal-input-grade" style="font-size: 14px; text-align: left; padding: 7px 10px;" maxlength="28" placeholder="Ex: Adauto">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-weight: bold; color: #0a246a; font-size: 12px;">Escolha seu Avatar:</span>
+          <div id="gridAvatares" class="avatar-grid"></div>
+        </div>
+        <div class="modal-buttons">
+          <button type="button" class="win2000-btn btn-touch" style="min-width: 90px;" onclick="fecharModalPerfil()">Cancelar</button>
+          <button type="button" class="win2000-btn btn-touch" style="min-width: 110px; font-weight: bold;" onclick="salvarPerfil()">Salvar Perfil</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL IMPORTAR HISTÓRICO ESCOLAR -->
+  <div id="modalImportarHistorico" class="modal-overlay hidden" onclick="fecharModalSeClicarFora(event, 'modalImportarHistorico')">
+    <div class="modal-dialog bevel-raised" onclick="event.stopPropagation()" style="max-width: 480px; width: 95%;">
+      <div class="win2000-titlebar">
+        <div class="win2000-titlebar-title">
+          <span>Carregar Histórico Escolar - Qnota</span>
+        </div>
+        <div class="win2000-titlebar-buttons">
+          <div class="win2000-btn-title" onclick="fecharModalImportarHistorico()">✕</div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <span style="font-size: 11.5px; color: #222222; line-height: 1.4;">
+          Envie o <strong>PDF</strong> do seu Histórico Escolar / Matriz Curricular (Q-Acadêmico ou SIGAA) ou cole o texto das disciplinas abaixo:
+        </span>
+
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <input type="file" id="inputArquivoHistorico" accept=".pdf,.txt,.html,.htm,.json,.csv" style="font-size: 11px; max-width: 100%;" onchange="processarArquivoHistorico(event)">
+        </div>
+        <span id="lblStatusImportacao" style="font-size: 10.5px; color: #0a246a;"></span>
+
+        <textarea id="txtHistoricoColado" class="bevel-sunken" rows="6" style="width: 100%; padding: 8px; font-size: 11px; resize: vertical;" placeholder="Ou cole aqui o texto copiado do Q-Acadêmico / SIGAA.&#10;Também aceita formato simples:&#10;Cálculo I | 80h | Aprovada | 8,5&#10;Estrutura de Dados | 80h | Pendente"></textarea>
+
+        <label style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #333333; cursor: pointer;">
+          <input type="checkbox" id="chkMesclarHistorico">
+          <span>Mesclar com as disciplinas já carregadas no Dashboard</span>
+        </label>
+
+        <div class="modal-buttons">
+          <button type="button" class="win2000-btn btn-touch" style="min-width: 90px;" onclick="fecharModalImportarHistorico()">Cancelar</button>
+          <button type="button" class="win2000-btn btn-touch" style="min-width: 130px; font-weight: bold;" onclick="confirmarImportacaoHistorico()">Importar e Analisar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL IMPORTAR GRADE / MATRIZ CURRICULAR DO CURSO -->
+  <div id="modalImportarGrade" class="modal-overlay hidden" onclick="fecharModalSeClicarFora(event, 'modalImportarGrade')">
+    <div class="modal-dialog bevel-raised" onclick="event.stopPropagation()" style="max-width: 480px; width: 95%;">
+      <div class="win2000-titlebar">
+        <div class="win2000-titlebar-title">
+          <span>Carregar Grade Curricular - Qnota</span>
+        </div>
+        <div class="win2000-titlebar-buttons">
+          <div class="win2000-btn-title" onclick="fecharModalImportarGrade()">✕</div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <span style="font-size: 11.5px; color: #222222; line-height: 1.4;">
+          Envie o <strong>PDF</strong> da Grade / Matriz Curricular do seu curso (ou cole o texto abaixo) para montar as colunas do Fluxograma:
+        </span>
+
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <input type="file" id="inputArquivoGrade" accept=".pdf,.txt,.html,.htm,.json,.csv" style="font-size: 11px; max-width: 100%;" onchange="processarArquivoGrade(event)">
+        </div>
+        <span id="lblStatusImportacaoGrade" style="font-size: 10.5px; color: #0a246a;"></span>
+
+        <textarea id="txtGradeColada" class="bevel-sunken" rows="6" style="width: 100%; padding: 8px; font-size: 11px; resize: vertical;" placeholder="Ou cole aqui o texto da Matriz Curricular do Q-Acadêmico / SIGAA.&#10;Exemplo:&#10;1º Semestre&#10;Cálculo I | 80h&#10;Introdução à Computação | 40h"></textarea>
+
+        <label style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #333333; cursor: pointer;">
+          <input type="checkbox" id="chkMesclarGrade" checked>
+          <span>Manter o status/notas das matérias já importadas do histórico</span>
+        </label>
+
+        <div class="modal-buttons">
+          <button type="button" class="win2000-btn btn-touch" style="min-width: 90px;" onclick="fecharModalImportarGrade()">Cancelar</button>
+          <button type="button" class="win2000-btn btn-touch" style="min-width: 130px; font-weight: bold;" onclick="confirmarImportacaoGrade()">Carregar Grade</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ADICIONAR DISCIPLINA (OPTATIVAS DA GRADE EM 1 COLUNA ROLÁVEL) -->
+  <div id="modalAddDisciplinaDash" class="modal-overlay hidden" onclick="fecharModalSeClicarFora(event, 'modalAddDisciplinaDash')">
+    <div class="modal-dialog bevel-raised" onclick="event.stopPropagation()" style="max-width: 245px; width: 92%;">
+      <div class="win2000-titlebar">
+        <div class="win2000-titlebar-title">
+          <span>Optativas do Curso</span>
+        </div>
+        <div class="win2000-titlebar-buttons">
+          <div class="win2000-btn-title" onclick="fecharModalAddDisciplinaDash()">✕</div>
+        </div>
+      </div>
+      <div class="modal-body" style="gap: 10px; padding: 12px; align-items: center;">
+        <div class="fluxo-optativas-col-wrap" style="align-items: center;">
+          <div class="fluxo-col-header" style="width: 168px;">OPTATIVAS</div>
+          <div id="listaOptativasGrade" class="fluxo-optativas-scroll bevel-sunken">
+            <span style="color: #888888; font-style: italic; font-size: 10.5px;">Carregue o PDF em "Carregar Grade" para listar as optativas.</span>
+          </div>
+        </div>
+
+        <div class="modal-buttons" style="width: 100%; justify-content: center; gap: 8px;">
+          <button type="button" class="win2000-btn btn-touch" style="flex: 1;" onclick="fecharModalAddDisciplinaDash()">Cancelar</button>
+          <button type="button" id="btnConfirmarAddOptativas" class="win2000-btn btn-touch" style="flex: 1; font-weight: bold;" onclick="confirmarAddDisciplinaDash()">+ Adicionar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Módulos da Aplicação -->
+  <script src="./assets.js"></script>
+  <script src="./icons.js"></script>
+  <script src="./calc.js"></script>
+  <script src="./historico_parser.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
