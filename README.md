@@ -1,15 +1,15 @@
 # Qnota — Calculadora Acadêmica & Fluxograma (UFC / IFCE)
 
-Aplicativo web e **PWA** no estilo retrô **Windows 2000 Desktop**, desenvolvido para calcular notas necessárias para aprovação direta ($MP \ge 7,0$) e Avaliação Final (AF), além de oferecer um **Dashboard Acadêmico com Fluxograma** a partir do histórico e da matriz curricular em PDF.
+Aplicativo web e **PWA** no estilo retrô **Windows 2000 Desktop**, desenvolvido para calcular notas necessárias para aprovação direta e\ou avaliação final, além de oferecer um **Dashboard Acadêmico com Fluxograma** a partir do histórico e da matriz curricular em PDF.
 
 ---
 
 ## Funcionalidades
 
 ### Calculadora de Média (UFC & IFCE)
-- **UFC:** Média ponderada das avaliações ($MP \ge 7,0$).
-- **IFCE:** Etapas N1 e N2 com $MP = \frac{2 \times N_1 + 3 \times N_2}{5} \ge 7,0$ (com opção de lançar avaliações individuais ou média direta).
-- **Cálculo de Avaliação Final (AF):** Quando não é mais possível atingir $MP \ge 7,0$, destaca automaticamente a nota necessária na AF.
+- **UFC:** Média ponderada das avaliações.
+- **IFCE:** Etapas N1 e N2 (com opção de lançar avaliações individuais ou média direta).
+- **Cálculo de Avaliação Final (AF):** Quando não é mais possível atingir $Média Parcial \ge 7,0$, destaca automaticamente a nota necessária na AF.
 - **Digitação rápida:** Digite `78` para `7,8`, `7` para `7,0` ou `025` para `0,25` nos bônus.
 - **Bônus / Pontos extras:** Adição por avaliação individual (limitado a 10,0), avaliação somente com bônus, ou bônus na etapa/média.
 - **Desfazer / Refazer:** Histórico multi-passos com atalhos `Ctrl+Z` e `Ctrl+Y` no PC e botões dedicados no celular.
