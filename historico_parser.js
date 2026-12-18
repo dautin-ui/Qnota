@@ -119,6 +119,12 @@
     if (mCoef) {
       const val = parseFloat(mCoef[1].replace(',', '.'));
       if (!isNaN(val)) meta.coefRendimento = val;
+    } else {
+      const mIra = texto.match(/IRA\s*-\s*Individual:\s*(\d+[.,]\d+)/i);
+      if (mIra) {
+        const valIra = parseFloat(mIra[1].replace(',', '.'));
+        if (!isNaN(valIra)) meta.coefRendimento = valIra;
+      }
     }
 
     return meta;
@@ -274,6 +280,133 @@
     }
   }
 
+  function ehLinhaIgnorarSIGAA(linha) {
+    if (!linha) return true;
+    const norm = normalizarTexto(linha);
+    if (/^(DOCENTE\(S\)|SIGAA|UFC\s*-|PROGRAD|AV\.\s+DA\s+UNIVERSIDADE|HISTORICO\s+ESCOLAR|NOME:|DADOS\s+(PESSOAIS|DO\s+CURSO|DA\s+INSTITUICAO|DO\s+DISCENTE)|ANO\/PERIODO|LETIVO|COMPONENTE\s+CURRICULAR|PAGINA|PARA\s+VERIFICAR|PREENCHA\s+O|LEGENDA:|TRANCAMENTO|MATRICULA\s+INSTITUCIONAL|EQUIVALENCIAS:|ATENCAO,|CUMPRIU\s+[A-Z]{2,4}\d{3,4}|CARGA\s+HORARIA|EXIGIDO|CURSO:|MODALIDADE:|HABILITACAO:|GRAU\s+ACADEMICO:|MUNICIPIO:|CODIGO\s+INEP:|RECONHECIMENTO|ATO\s+NORMATIVO:|ENFASE:|CURRICULO:|TURNO:|ENDERECO:|CREDENCIAMENTO|FORMA\s+DE\s+INGRESSO:|STATUS:|CONTAGEM\s+DE|TIPO\s+DE\s+SAIDA:|DATA\s+D|TRABALHO\s+DE\s+CONCLUSAO:|IRA\s*-|PRAZO\s+PARA|PARTICIPACAO\s+ENADE:|IDENTIDADE:|ORGAO\s+EMISSOR:|NACIONALIDADE:|BAIRRO:|UF:|FILIACAO|\*:)/.test(norm)) {
+      return true;
+    }
+    if (/^\d{2}\/\d{2}\/\d{4}\s+[àa]s\s+\d{2}:\d{2}/i.test(linha)) return true;
+    if (/^[0-9a-f]{8,}\.?$/i.test(linha)) return true;
+    return false;
+  }
+
+  function mapearSituacaoSIGAA(sitStr) {
+    const norm = normalizarTexto(sitStr);
+    if (/\b(APROVAD[AO]?|DISPENSAD[AO]?|APROVEITAD[AO]?|CUMPRID[AO]?|ISENT[AO]?)\b/.test(norm)) return 'aprovada';
+    if (/\b(MATRICULAD[AO]?|CURSAND[AO]?|EM CURSO)\b/.test(norm)) return 'cursando';
+    if (/\b(REPROVAD[AO]?|TRANCAD[AO]?)\b/.test(norm)) return 'reprovada';
+    return 'pendente';
+  }
+
+  function parseHistoricoSIGAA(linhasBrutas, textoCompleto) {
+    const ehSIGAA = /SIGAA|COMPONENTES\s+CURRICULARES\s+CURSADOS\/CURSANDO|COMPONENTES\s+CURRICULARES\s+OBRIGAT[ÓO]RIOS\s+PENDENTES/i.test(textoCompleto);
+    if (!ehSIGAA) return null;
+
+    const mapa = new Map();
+    let secao = 'none'; // 'cursados' | 'pendentes'
+    let periodoAtual = '';
+    let nomePendente = '';
+
+    const reCursadoMetrica = /^(?:(20\d{2}[./][12])\s+)?(?:([*e&#@§])\s+)?([A-Z]{2,4}\d{3,4})\s+(?:(.+?)\s+)?(\d{1,3}(?:[.,]\d{1,2})?)\s+([0-9]{1,2}[A-Z]?|--)\s+(\d{1,3}(?:[.,]\d{1,2})?|--)\s+(\d{1,2}(?:[.,]\d{1,2})?|--)\s+(APROVADO(?:\s+M[ÉE]DIA|\s+NOTA)?|REPROVADO(?:\s+M[ÉE]DIA|\s+FALTA|\s+NOTA)?|MATRICULADO|TRANCADO|DISPENSADO|APROVEITADO|CUMPRIDO)\b/i;
+    const rePendente = /^([A-Z]{2,4}\d{3,4})\s+(.+?)(?:\s+(Matriculado|Em Curso|Pendente))?\s+(\d{1,3})\s*h\b/i;
+
+    for (let i = 0; i < linhasBrutas.length; i++) {
+      const linha = linhasBrutas[i].replace(/\s{2,}/g, ' ').trim();
+      if (!linha) continue;
+
+      const norm = normalizarTexto(linha);
+      if (/COMPONENTES\s+CURRICULARES\s+CURSADOS\/CURSANDO/.test(norm)) {
+        secao = 'cursados';
+        nomePendente = '';
+        continue;
+      }
+      if (/COMPONENTES\s+CURRICULARES\s+OBRIGATORIOS\s+PENDENTES/.test(norm)) {
+        secao = 'pendentes';
+        nomePendente = '';
+        continue;
+      }
+      if (/^(EQUIVALENCIAS:|TRANCAMENTOS|ATENCAO,|CUMPRIU\s+)/.test(norm)) {
+        if (secao === 'pendentes') secao = 'none';
+        nomePendente = '';
+        continue;
+      }
+
+      if (secao === 'none') continue;
+
+      if (secao === 'pendentes') {
+        const mp = linha.match(rePendente);
+        if (mp) {
+          const cod = mp[1].toUpperCase();
+          const nome = mp[2].trim();
+          const sitRaw = mp[3] || '';
+          const ch = parseInt(mp[4], 10) || 60;
+          adicionarOuAtualizarComPrioridade(mapa, {
+            codigo: cod,
+            semestre: null,
+            nome: nome,
+            ch: ch,
+            periodo: '',
+            nota: null,
+            situacao: /matriculado|em curso/i.test(sitRaw) ? 'cursando' : 'pendente',
+            obrigatoria: true
+          });
+        }
+        continue;
+      }
+
+      // secao === 'cursados'
+      if (/^20\d{2}[./][12]$/.test(linha)) {
+        periodoAtual = linha.replace('/', '.');
+        continue;
+      }
+
+      if (ehLinhaIgnorarSIGAA(linha)) {
+        continue;
+      }
+
+      // Remove trecho "Docente(s): ..." caso tenha sido mesclado na mesma linha pelo PDF.js
+      const linhaSemDocente = linha.replace(/Docente\(s\):.*?(?=\s+\d{1,3}\.\d{2}\s+[0-9A-Z\-]+)/i, ' ').replace(/\s{2,}/g, ' ').trim();
+
+      const mc = linhaSemDocente.match(reCursadoMetrica);
+      if (mc) {
+        const per = (mc[1] ? mc[1].replace('/', '.') : '') || periodoAtual;
+        if (per) periodoAtual = per;
+        const marcador = mc[2] || '';
+        const cod = mc[3].toUpperCase();
+        const nomeInline = (mc[4] || '').replace(/Docente\(s\):.*$/i, '').trim();
+        const nomeFinal = (nomeInline.length >= 3 && /[A-Za-zÀ-ÿ]{3,}/.test(nomeInline))
+          ? nomeInline
+          : (nomePendente || cod);
+        const ch = Math.round(parseFloat(mc[5].replace(',', '.'))) || 60;
+        const notaRaw = mc[8];
+        const nota = notaRaw === '--' ? null : Math.round(parseFloat(notaRaw.replace(',', '.')) * 100) / 100;
+        const situacao = mapearSituacaoSIGAA(mc[9]);
+        const obrigatoria = !/[*&#§]/.test(marcador);
+
+        adicionarOuAtualizarComPrioridade(mapa, {
+          codigo: cod,
+          semestre: null,
+          nome: nomeFinal,
+          ch: ch,
+          periodo: per,
+          nota: (nota !== null && !isNaN(nota)) ? nota : null,
+          situacao: situacao,
+          obrigatoria: obrigatoria
+        });
+        nomePendente = '';
+        continue;
+      }
+
+      // Linha de nome da disciplina (vem imediatamente acima da linha com código/CH/nota no SIGAA)
+      if (!/\b\d{1,3}\.\d{2}\b/.test(linha) && !/^Docente/i.test(linha) && /[A-Za-zÀ-ÿ]{3,}/.test(linha) && linha.length <= 95) {
+        nomePendente = linha.replace(/^(20\d{2}[./][12]\s+)?(?:[*e&#@§]\s+)?/, '').trim();
+      }
+    }
+
+    return mapa.size > 0 ? mapa : null;
+  }
+
   function parseHistoricoCompleto(conteudo) {
     const texto = String(conteudo || '').trim();
     if (!texto) return { disciplinas: [], metadata: { curso: '', coefRendimento: null } };
@@ -318,6 +451,20 @@
         .replace(/<br\s*\/?>/gi, '\n')
         .replace(/<[^>]+>/g, ' ')
         .replace(/&nbsp;/gi, ' ');
+    }
+
+    const linhasBrutasRaw = textoLimpo.split(/\r?\n/).map((l) => l.replace(/\bRASCUNHO\b/gi, '').trim()).filter(Boolean);
+
+    // 2.5 Parser dedicado para Histórico Escolar do SIGAA (UFC)
+    const mapaSIGAA = parseHistoricoSIGAA(linhasBrutasRaw, textoLimpo);
+    if (mapaSIGAA && mapaSIGAA.size > 0) {
+      const disciplinasSIGAA = Array.from(mapaSIGAA.values()).sort((a, b) => {
+        const perA = a.periodo || '9999.9';
+        const perB = b.periodo || '9999.9';
+        if (perA !== perB) return perA.localeCompare(perB);
+        return (a.codigo || a.nome).localeCompare(b.codigo || b.nome);
+      });
+      return { disciplinas: disciplinasSIGAA, metadata: metadata };
     }
 
     const linhasBrutas = textoLimpo.split(/\r?\n/);

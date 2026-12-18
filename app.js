@@ -2694,14 +2694,29 @@
       return;
     }
 
+    const temSemestreNumerico = disciplinasDashboard.some((d) => typeof d.semestre === 'number' && d.semestre >= 1 && d.semestre <= 12);
     const grupos = new Map();
+
     disciplinasDashboard.forEach((d, idx) => {
-      const sem = (typeof d.semestre === 'number' && d.semestre >= 1 && d.semestre <= 12) ? d.semestre : 99;
-      if (!grupos.has(sem)) grupos.set(sem, []);
-      grupos.get(sem).push({ item: d, idx: idx });
+      let chaveGrupo;
+      if (temSemestreNumerico) {
+        chaveGrupo = (typeof d.semestre === 'number' && d.semestre >= 1 && d.semestre <= 12) ? `SEM_${d.semestre}` : 'OUTRAS';
+      } else {
+        chaveGrupo = (d.periodo && d.periodo.trim()) ? `PER_${d.periodo.trim()}` : 'PENDENTES';
+      }
+      if (!grupos.has(chaveGrupo)) grupos.set(chaveGrupo, []);
+      grupos.get(chaveGrupo).push({ item: d, idx: idx });
     });
 
-    const semestresOrdenados = Array.from(grupos.keys()).sort((a, b) => a - b);
+    const chavesOrdenadas = Array.from(grupos.keys()).sort((a, b) => {
+      if (a === 'OUTRAS' || a === 'PENDENTES') return 1;
+      if (b === 'OUTRAS' || b === 'PENDENTES') return -1;
+      if (a.startsWith('SEM_') && b.startsWith('SEM_')) {
+        return parseInt(a.slice(4), 10) - parseInt(b.slice(4), 10);
+      }
+      return a.localeCompare(b);
+    });
+
     const statusClass = {
       aprovada: 'fluxo-aprovada',
       cursando: 'fluxo-cursando',
@@ -2709,9 +2724,11 @@
       reprovada: 'fluxo-reprovada'
     };
 
-    fluxoContainer.innerHTML = semestresOrdenados.map((sem) => {
-      const tituloCol = sem === 99 ? 'OUTRAS' : `${sem}º SEMESTRE`;
-      const cardsHtml = grupos.get(sem).map(({ item, idx }) => {
+    fluxoContainer.innerHTML = chavesOrdenadas.map((chave) => {
+      let tituloCol = chave;
+      if (chave.startsWith('SEM_')) tituloCol = `${chave.slice(4)}º SEMESTRE`;
+      else if (chave.startsWith('PER_')) tituloCol = chave.slice(4);
+      const cardsHtml = grupos.get(chave).map(({ item, idx }) => {
         const cls = statusClass[item.situacao] || 'fluxo-pendente';
         const notaTxt = typeof item.nota === 'number' ? formatarNotaBR(item.nota) : (item.ch ? `${item.ch}h` : '--');
         const checkHtml = item.situacao === 'aprovada' ? pixelIcon('check', 10) : '';
