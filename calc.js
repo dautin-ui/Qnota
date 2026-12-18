@@ -29,6 +29,18 @@
     return Math.max(0, 10.0 - Number(mediaParcial || 0));
   }
 
+  function calcularResultadoAF(mediaParcial, notaAVF) {
+    const mp = Math.min(10.0, Math.max(0, Number(mediaParcial || 0)));
+    const avf = Math.min(10.0, Math.max(0, Number(notaAVF || 0)));
+    const mediaFinal = Math.round(((mp + avf) / 2.0) * 100) / 100;
+    return {
+      mediaParcial: mp,
+      notaAVF: avf,
+      mediaFinal: mediaFinal,
+      aprovado: mediaFinal >= 5.0
+    };
+  }
+
   function calcularNotaEfetivaItem(item) {
     const nota = typeof item === 'object' ? Number(item.nota || 0) : Number(item || 0);
     const bonus = (typeof item === 'object' && item.bonus) ? Number(item.bonus) : 0;
@@ -283,6 +295,8 @@
         mediaParcialAtual: mediaParcialAtual,
         statusTexto: passou ? 'PARABÉNS! APROVADO DIRETO' : 'PROVA FINAL NECESSÁRIA',
         statusCor: passou ? '#006600' : '#b00000',
+        precisaAF: !passou,
+        mediaParcialAF: mediaParcialAtual,
         destaquePrefix: passou ? 'Média Parcial: ' : 'Avaliação Final: ',
         destaqueValor: passou ? valStr : notaAFStr,
         destaqueTexto: passou ? `Média Parcial: ${valStr}` : `Avaliação Final: ${notaAFStr}`,
@@ -343,6 +357,8 @@
       mediaParcialAtual: mediaParcialAtual,
       statusTexto: 'PROVA FINAL NECESSÁRIA',
       statusCor: '#b00000',
+      precisaAF: true,
+      mediaParcialAF: mediaParcialAtual,
       destaquePrefix: 'Nota necessária: ',
       destaqueValor: `${formattedNota} (acima de 10)`,
       destaqueTexto: `Nota necessária: ${formattedNota} (acima de 10)`,
@@ -471,6 +487,8 @@
         mediaCardStr: mediaCardStr,
         statusTexto: passou ? 'PARABÉNS! APROVADO DIRETO' : 'PROVA FINAL NECESSÁRIA',
         statusCor: passou ? '#006600' : '#b00000',
+        precisaAF: !passou,
+        mediaParcialAF: mpFinal,
         destaquePrefix: passou ? 'Média Parcial: ' : 'Avaliação Final: ',
         destaqueValor: passou ? valStr : notaAFStr,
         destaqueTexto: passou ? `Média Parcial: ${valStr}` : `Avaliação Final: ${notaAFStr}`,
@@ -494,6 +512,8 @@
         mediaCardStr: mediaCardStr,
         statusTexto: passou ? 'PARABÉNS! APROVADO DIRETO' : 'PROVA FINAL NECESSÁRIA',
         statusCor: passou ? '#006600' : '#b00000',
+        precisaAF: !passou,
+        mediaParcialAF: mpFinal,
         destaquePrefix: passou ? 'Média Parcial: ' : 'Avaliação Final: ',
         destaqueValor: passou ? valStr : notaAFStr,
         destaqueTexto: passou ? `Média Parcial: ${valStr}` : `Avaliação Final: ${notaAFStr}`,
@@ -546,6 +566,8 @@
         mediaCardStr: mediaCardStr,
         statusTexto: 'PROVA FINAL NECESSÁRIA',
         statusCor: '#b00000',
+        precisaAF: true,
+        mediaParcialAF: mpAtualIFCE,
         destaquePrefix: 'Média necessária na N2: ',
         destaqueValor: `${valStr} (acima de 10)`,
         destaqueTexto: `Média necessária na N2: ${valStr} (acima de 10)`,
@@ -610,6 +632,8 @@
       mediaCardStr: mediaCardStr,
       statusTexto: 'PROVA FINAL NECESSÁRIA',
       statusCor: '#b00000',
+      precisaAF: true,
+      mediaParcialAF: mpAtualIFCE,
       destaquePrefix: 'Nota necessária: ',
       destaqueValor: `${formattedNota} (acima de 10)`,
       destaqueTexto: `Nota necessária: ${formattedNota} (acima de 10)`,
@@ -621,6 +645,8 @@
   return {
     formatarNotaBR: formatarNotaBR,
     formatarBonus: formatarBonus,
+    calcularNotaAF: calcularNotaAF,
+    calcularResultadoAF: calcularResultadoAF,
     calcularNotaEfetivaItem: calcularNotaEfetivaItem,
     calcularMediaEtapa: calcularMediaEtapa,
     parseEntradaNotaRapida: parseEntradaNotaRapida,

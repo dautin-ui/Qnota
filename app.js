@@ -7,6 +7,7 @@
   const {
     formatarNotaBR,
     formatarBonus,
+    calcularResultadoAF,
     calcularNotaEfetivaItem,
     parseEntradaNotaRapida,
     parseEntradaBonusRapido,
@@ -36,6 +37,7 @@
   let pontosExtrasUFC = 0.0;
   let pontosExtrasN1 = 0.0;
   let pontosExtrasN2 = 0.0;
+  let notaAVF = null;
   let alvoBonusModal = 'UFC';
   let bonusParsedAtual = 0.0;
 
@@ -73,7 +75,8 @@
       totalPlanejadoN2: totalPlanejadoN2,
       pontosExtrasUFC: pontosExtrasUFC,
       pontosExtrasN1: pontosExtrasN1,
-      pontosExtrasN2: pontosExtrasN2
+      pontosExtrasN2: pontosExtrasN2,
+      notaAVF: notaAVF
     };
   }
 
@@ -138,6 +141,7 @@
     pontosExtrasUFC = typeof snap.pontosExtrasUFC === 'number' ? snap.pontosExtrasUFC : 0.0;
     pontosExtrasN1 = typeof snap.pontosExtrasN1 === 'number' ? snap.pontosExtrasN1 : 0.0;
     pontosExtrasN2 = typeof snap.pontosExtrasN2 === 'number' ? snap.pontosExtrasN2 : 0.0;
+    notaAVF = typeof snap.notaAVF === 'number' ? snap.notaAVF : null;
 
     if (lblValorQtdUFC) lblValorQtdUFC.textContent = totalPlanejadoUFC;
     if (lblValorQtd) lblValorQtd.textContent = totalPlanejadoN2;
@@ -398,6 +402,7 @@
         historico[idx].pontosExtrasUFC = pontosExtrasUFC;
         historico[idx].pontosExtrasN1 = pontosExtrasN1;
         historico[idx].pontosExtrasN2 = pontosExtrasN2;
+        historico[idx].notaAVF = notaAVF;
         historico[idx].mediaCalculada = mediaCalculada;
         historico[idx].statusTexto = statusTexto;
         historico[idx].statusCor = statusCor;
@@ -565,6 +570,7 @@
         pontosExtrasUFC: pontosExtrasUFC,
         pontosExtrasN1: pontosExtrasN1,
         pontosExtrasN2: pontosExtrasN2,
+        notaAVF: notaAVF,
         materiaAtivaId: materiaAtivaId,
         materiaAtivaNome: materiaAtivaNome,
         ultimaModificacao: new Date().toISOString()
@@ -597,6 +603,7 @@
         else if (typeof estado.pontosExtras === 'number' && instituicao === 'UFC') pontosExtrasUFC = estado.pontosExtras;
         if (typeof estado.pontosExtrasN1 === 'number') pontosExtrasN1 = estado.pontosExtrasN1;
         if (typeof estado.pontosExtrasN2 === 'number') pontosExtrasN2 = estado.pontosExtrasN2;
+        if (typeof estado.notaAVF === 'number') notaAVF = estado.notaAVF;
         if (estado.materiaAtivaId) {
           materiaAtivaId = estado.materiaAtivaId;
           materiaAtivaNome = estado.materiaAtivaNome || '';
@@ -755,6 +762,7 @@
       pontosExtrasUFC: pontosExtrasUFC,
       pontosExtrasN1: pontosExtrasN1,
       pontosExtrasN2: pontosExtrasN2,
+      notaAVF: notaAVF,
       mediaCalculada: resumoCalc.mediaCardStr,
       statusTexto: resumoCalc.statusTexto,
       statusCor: resumoCalc.statusCor
@@ -871,6 +879,7 @@
       ? item.pontosExtrasN1
       : (typeof item.pontosExtras === 'number' && item.instituicao === 'IFCE' ? item.pontosExtras : 0.0);
     pontosExtrasN2 = typeof item.pontosExtrasN2 === 'number' ? item.pontosExtrasN2 : 0.0;
+    notaAVF = typeof item.notaAVF === 'number' ? item.notaAVF : null;
 
     if (lblValorQtdUFC) lblValorQtdUFC.textContent = totalPlanejadoUFC;
     if (lblValorQtd) lblValorQtd.textContent = totalPlanejadoN2;
@@ -1751,6 +1760,15 @@
   // ==========================================
   // ATUALIZAÇÃO CENTRAL DA INTERFACE
   // ==========================================
+  function limparAVF() {
+    if (notaAVF === null) return;
+    registrarPontoUndo();
+    notaAVF = null;
+    const inputAVF = document.getElementById('inputNotaAVF');
+    if (inputAVF) inputAVF.value = '';
+    atualizarTudo();
+  }
+
   function atualizarTudo() {
     if (instituicao === 'UFC') {
       renderizarChips(containerUFC, notasUFC, 'UFC');
@@ -1773,15 +1791,51 @@
       badgeMediaN2.textContent = resumo.badgeN2Texto;
     }
 
-    lblStatusResultado.innerHTML = `<span style="color:#000000;">STATUS: </span><span style="color:${resumo.statusCor};">${escapeHtml(resumo.statusTexto)}</span>`;
-    if (resumo.destaqueValor) {
-      lblDestaqueResultado.innerHTML = `<span style="color:#000000;">${escapeHtml(resumo.destaquePrefix)}</span><span style="color:${resumo.destaqueCor};">${escapeHtml(resumo.destaqueValor)}</span>`;
-    } else {
-      lblDestaqueResultado.innerHTML = `<span style="color:${resumo.destaqueCor};">${escapeHtml(resumo.destaquePrefix)}</span>`;
-    }
-    lblDescricaoResultado.textContent = resumo.descricaoTexto;
+    const boxAVF = document.getElementById('boxAVF');
+    const inputAVF = document.getElementById('inputNotaAVF');
+    const btnLimparAVF = document.getElementById('btnLimparAVF');
+    const precisaAF = Boolean(resumo.precisaAF);
 
-    autoAtualizarMateriaAtiva(resumo.mediaCardStr, resumo.statusTexto, resumo.statusCor);
+    if (boxAVF) {
+      boxAVF.classList.toggle('hidden', !precisaAF);
+    }
+    if (inputAVF && document.activeElement !== inputAVF) {
+      inputAVF.value = notaAVF !== null ? formatarNotaBR(notaAVF, notaAVF % 1 === 0 ? 1 : 2) : '';
+    }
+    if (btnLimparAVF) {
+      btnLimparAVF.classList.toggle('hidden', notaAVF === null);
+    }
+
+    let statusTextoExibido = resumo.statusTexto;
+    let statusCorExibida = resumo.statusCor;
+    let mediaCardExibida = resumo.mediaCardStr;
+
+    if (precisaAF && notaAVF !== null) {
+      const resAF = calcularResultadoAF(resumo.mediaParcialAF, notaAVF);
+      const mpStr = formatarNotaBR(resAF.mediaParcial);
+      const avfStr = formatarNotaBR(resAF.notaAVF);
+      const mfStr = formatarNotaBR(resAF.mediaFinal);
+
+      statusTextoExibido = resAF.aprovado ? 'APROVADO NA FINAL' : 'REPROVADO';
+      statusCorExibida = resAF.aprovado ? '#006600' : '#b00000';
+      mediaCardExibida = mfStr;
+
+      lblStatusResultado.innerHTML = `<span style="color:#000000;">STATUS: </span><span style="color:${statusCorExibida};">${statusTextoExibido}</span>`;
+      lblDestaqueResultado.innerHTML = `<span style="color:#000000;">Média Final: </span><span style="color:${statusCorExibida};">${mfStr}</span>`;
+      lblDescricaoResultado.textContent = resAF.aprovado
+        ? `Com Média Parcial ${mpStr} e AVF ${avfStr}, sua média final ((MP + AVF) / 2) ficou em ${mfStr}. Parabéns, você foi aprovado!`
+        : `Com Média Parcial ${mpStr} e AVF ${avfStr}, sua média final ((MP + AVF) / 2) ficou em ${mfStr}, abaixo de 5,00.`;
+    } else {
+      lblStatusResultado.innerHTML = `<span style="color:#000000;">STATUS: </span><span style="color:${resumo.statusCor};">${escapeHtml(resumo.statusTexto)}</span>`;
+      if (resumo.destaqueValor) {
+        lblDestaqueResultado.innerHTML = `<span style="color:#000000;">${escapeHtml(resumo.destaquePrefix)}</span><span style="color:${resumo.destaqueCor};">${escapeHtml(resumo.destaqueValor)}</span>`;
+      } else {
+        lblDestaqueResultado.innerHTML = `<span style="color:${resumo.destaqueCor};">${escapeHtml(resumo.destaquePrefix)}</span>`;
+      }
+      lblDescricaoResultado.textContent = resumo.descricaoTexto;
+    }
+
+    autoAtualizarMateriaAtiva(mediaCardExibida, statusTextoExibido, statusCorExibida);
     salvarEstadoAtual();
   }
 
@@ -1805,6 +1859,9 @@
     pontosExtrasUFC = 0.0;
     pontosExtrasN1 = 0.0;
     pontosExtrasN2 = 0.0;
+    notaAVF = null;
+    const inputAVF = document.getElementById('inputNotaAVF');
+    if (inputAVF) inputAVF.value = '';
     materiaAtivaId = null;
     materiaAtivaNome = '';
     if (lblValorQtdUFC) lblValorQtdUFC.textContent = '3';
@@ -1829,6 +1886,22 @@
     });
 
     const inputBonusModalEl = document.getElementById('inputBonusModal');
+    const inputAVFEl = document.getElementById('inputNotaAVF');
+    if (inputAVFEl) {
+      inputAVFEl.addEventListener('input', () => {
+        const val = inputAVFEl.value.trim();
+        if (!val) {
+          notaAVF = null;
+        } else {
+          const resultado = parseEntradaNotaRapida(val);
+          notaAVF = resultado.nota;
+          if (resultado.displayValue !== null) {
+            inputAVFEl.value = resultado.displayValue;
+          }
+        }
+        atualizarTudo();
+      });
+    }
     if (inputBonusModalEl) {
       inputBonusModalEl.addEventListener('input', () => {
         const resultado = parseEntradaBonusRapido(inputBonusModalEl.value, 10.0);
@@ -2844,6 +2917,7 @@
     fecharModalNota,
     confirmarNota,
     removerNota,
+    limparAVF,
     limparTudo,
     fecharModalMensagem,
     acaoMsgOk,

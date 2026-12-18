@@ -1130,3 +1130,48 @@ button.win2000-btn:active {
     font-size: 11px;
   }
 }
+
+/* Entrada da Nota da Avaliação Final (AVF) */
+.avf-input-row {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #c0bdb0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.avf-label {
+  font-size: 11px;
+  font-weight: bold;
+  color: #0a246a;
+}
+
+.avf-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.avf-input {
+  width: 78px;
+  padding: 4px 6px;
+  font-size: 13px;
+  font-weight: bold;
+  text-align: center;
+  color: #0a246a;
+  background-color: #ffffff;
+  outline: none;
+}
+
+.avf-input:focus {
+  background-color: #fffff0;
+}
+
+.avf-clear-btn {
+  padding: 3px 8px;
+  font-size: 10.5px;
+  color: #b00000;
+}
